@@ -1,0 +1,87 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>CourtBook | Book Your Game</title>
+
+    <!-- Connect CSS -->
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+
+    <header>
+        <h2>CourtBook</h2>
+
+        <nav>
+            <a href="/">Home</a>
+            <a href="#sports">Sports</a>
+            <a href="#courts">Courts</a>
+            <a href="/bookings">My Bookings</a>
+        </nav>
+    </header>
+
+    <main>
+
+        <!-- Hero Section -->
+        <section class="hero">
+            <h1>Find Your Game. Book Your Court.</h1>
+            <p>Discover and book sports courts near you.</p>
+            <a href="#sports">Explore Sports</a>
+        </section>
+
+        <!-- Sports Section -->
+        <section class="sports" id="sports">
+            <h2>Choose Your Sport</h2>
+
+            <div class="sports-container">
+
+                <div class="sport-card">
+                    <h3>🏸 Badminton</h3>
+                    <p>Find badminton courts and book your slot.</p>
+                </div>
+
+                <div class="sport-card">
+                    <h3>🎾 Tennis</h3>
+                    <p>Book a tennis court and enjoy your game.</p>
+                </div>
+
+                <div class="sport-card">
+                    <h3>🏀 Basketball</h3>
+                    <p>Find a basketball court near you.</p>
+                </div>
+
+                <div class="sport-card">
+                    <h3>⚽ Football</h3>
+                    <p>Book a football pitch with your friends.</p>
+                </div>
+
+            </div>
+        </section>
+
+
+
+           <!-- Available Courts Section -->
+        <section class="courts" id="courts">
+            <h2>Available Courts</h2>
+            <div class="courts-container">
+                {% for court in courts %}
+                <div class="court-card">
+                    <h3>{{ court.name }}</h3>
+                    <p>Sport: {{ court.sport }}</p>
+                    <p>Location: {{ court.location }}</p>
+                    <h4>€{{ court.price }} / hour</h4>
+                    <a href="/book/{{ court.name }}" class="book-button">Book Now</a>
+                </div>
+                {% endfor %}
+            </div>
+        </section> 
+    </main>
+
+    <footer>
+        <p>© 2026 CourtBook. All rights reserved.</p>
+    </footer>
+
+</body>
+</html>
