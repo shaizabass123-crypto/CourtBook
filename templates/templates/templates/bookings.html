@@ -1,0 +1,44 @@
+```html
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>CourtBook | My Bookings</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+
+    <header>
+        <h2>CourtBook</h2>
+        <nav>
+            <a href="/">Home</a>
+            <a href="/bookings">My Bookings</a>
+        </nav>
+    </header>
+
+    <main>
+        <section class="courts">
+            <h1>My Bookings</h1>
+            <p>Here are your confirmed court bookings.</p>
+
+            {% for booking in bookings %}
+            <div class="court-card">
+                <h3>{{ booking[1] }}</h3>
+                <p>Booking Date: {{ booking[2] }}</p>
+                <p>Booking Time: {{ booking[3] }}</p>
+
+                <form action="/cancel_booking/{{ booking[0] }}" method="POST" onsubmit="return confirm('Are you sure you want to cancel this booking?');">
+                    <button type="submit">Cancel Booking</button>
+                </form>
+            </div>
+            {% else %}
+            <p>You have no bookings yet.</p>
+            {% endfor %}
+
+        </section>
+    </main>
+
+</body>
+</html>
+```
