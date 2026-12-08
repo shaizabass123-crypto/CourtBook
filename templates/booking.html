@@ -1,40 +1,111 @@
+
 <!DOCTYPE html>
 <html lang="en">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>CourtBook | Book a Court</title>
-    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+
+    <link rel="stylesheet"
+          href="{{ url_for('static', filename='style.css') }}">
 </head>
 <body>
 
     <header>
-        <h2>CourtBook</h2>a
+        <h2>🏆 CourtBook</h2>
         <nav>
             <a href="/">Home</a>
-            <a href="/">Courts</a>
+            <a href="/#courts">Courts</a>
+            <a href="/bookings">My Bookings</a>
         </nav>
     </header>
 
     <main>
         <section class="booking-section">
+
+            <p class="court-sport">COURT RESERVATION</p>
+
             <h1>Book Your Court</h1>
-<h2>{{ court_name }}</h2>
-<input type="hidden" name="court_name" value="{{ court_name }}">
-            <p>Choose your preferred date and time.</p>
+            <h2>{{ court_name }}</h2>
+
+            <p>Choose your preferred date and available time.</p>
+
+            <form action="{{ url_for('booking', court_name=court_name) }}"
+                  method="GET">
+
+                <label for="booking_date">Select Date</label>
+
+                <input
+                    type="date"
+                    id="booking_date"
+                    name="date"
+                    value="{{ selected_date }}"
+                    min="{{ today }}"
+                    required
+                    onchange="this.form.submit()"
+                >
+            </form>
 
             <form action="/confirm_booking" method="POST">
-                <input type="hidden" name="court_name" value="{{ court_name }}">
-                <label for="booking_date">Select Date</label>
-                <input type="date" id="booking_date" name="booking_date" required>
 
-                <label for="booking_time">Select Time</label>
-                <input type="time" id="booking_time" name="booking_time" required>
+                <input type="hidden"
+                       name="court_name"
+                       value="{{ court_name }}">
 
-                <button type="submit">Confirm Booking</button>
+                <input type="hidden"
+                       name="booking_date"
+                       value="{{ selected_date }}">
+
+                <label for="booking_time">Available Time Slots</label>
+
+                <select id="booking_time"
+                        name="booking_time"
+                        required>
+
+                    <option value="">Choose a time</option>
+
+                    {% for slot in time_slots %}
+
+                        {% if slot in booked_times %}
+                            <option value="{{ slot }}" disabled>
+                                {{ slot }} - Already Booked
+                            </option>
+                        {% else %}
+                            <option value="{{ slot }}">
+                                {{ slot }} - Available
+                            </option>
+                        {% endif %}
+
+                    {% endfor %}
+
+                </select>
+
+                {% if time_slots|length == booked_times|length %}
+                    <p class="availability-message">
+                        All time slots are booked for this date.
+                        Please choose another date.
+                    </p>
+                {% else %}
+                    <p class="availability-message">
+                        Green means the time slot is available.
+                    </p>
+                {% endif %}
+
+                <button type="submit">
+                    Confirm Booking →
+                </button>
+
             </form>
+
+            <a href="/" class="back-link">← Back to Home</a>
+
         </section>
     </main>
+
+    <footer>
+        <h3>🏆 CourtBook</h3>
+        <p>Find your game. Book your court.</p>
+    </footer>
 
 </body>
 </html>

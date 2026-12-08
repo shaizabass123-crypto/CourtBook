@@ -1,0 +1,94 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>CourtBook | Admin Dashboard</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+
+<header>
+    <h2>🏆 CourtBook Admin</h2>
+    <nav>
+        <a href="/">Home</a>
+        <a href="/bookings">My Bookings</a>
+        <a href="/admin/customers">Manage Customers</a>
+        <a href="/logout">Logout</a>
+    </nav>
+</header>
+
+<main class="admin-dashboard">
+    <div class="admin-heading">
+    <p class="court-sport">ADMINISTRATION</p>
+    <h1>Admin Dashboard</h1>
+    <p>Manage your CourtBook platform.</p>
+</div>
+    <div class="admin-stats">
+        <div class="sport-card">
+            <h2>{{ total_bookings }}</h2>
+            <p>Total Bookings</p>
+        </div>
+
+        <div class="sport-card">
+            <h2>{{ total_users }}</h2>
+            <p>Registered Users</p>
+        </div>
+    </div>
+    <div class="admin-search">
+    <form action="{{ url_for('admin_dashboard') }}" method="GET">
+        <input type="text" name="search" placeholder="Search customer name or email">
+
+        <input type="date" name="booking_date">
+
+        <button type="submit">Search</button>
+        <a href="{{ url_for('admin_dashboard') }}">Clear</a>
+    </form>
+</div>
+<div class="admin-section">
+    <h2>All Bookings</h2>
+
+    {% if bookings %}
+        {% for booking in bookings %}
+            <div class="admin-item">
+                <h3>{{ booking[1] }}</h3>
+                <p>Date: {{ booking[2] }}</p>
+                <p>Time: {{ booking[3] }}</p>
+                <p>Customer: {{ booking[4] or "Unknown" }}</p>
+                <p>Email: {{ booking[5] or "Unknown" }}</p>
+                <a href="{{ url_for('admin_booking_details', booking_id=booking[0]) }}">
+    View Details
+</a>
+
+                <form action="{{ url_for('admin_cancel_booking', booking_id=booking[0]) }}" method="POST">
+    <button type="submit">Cancel Booking</button>
+</form>
+            </div>
+        {% endfor %}
+    {% else %}
+        <p>No bookings yet.</p>
+    {% endif %}
+<div class="admin-section">
+    </div>
+    <h2>Registered Users</h2>
+
+    {% if users %}
+        {% for user in users %}
+            <div class="admin-item">
+                <h3>{{ user[1] }}</h3>
+                <p>Email: {{ user[2] }}</p>
+            </div>
+        {% endfor %}
+    {% else %}
+        <p>No registered users yet.</p>
+    {% endif %}
+    </div>
+</main>
+
+<footer>
+    <h3>🏆 CourtBook</h3>
+    <p>Find your game. Book your court.</p>
+</footer>
+
+</body>
+</html>

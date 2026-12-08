@@ -1,0 +1,46 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>CourtBook | Booking Details</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+
+<header>
+    <h2>🏆 CourtBook Admin</h2>
+    <nav>
+        <a href="/">Home</a>
+        <a href="/admin">Admin Dashboard</a>
+        <a href="/logout">Logout</a>
+    </nav>
+</header>
+
+<main class="admin-dashboard">
+    <div class="admin-heading">
+        <p class="court-sport">BOOKING INFORMATION</p>
+        <h1>Booking Details</h1>
+        <p>Complete information about this booking.</p>
+    </div>
+
+    <div class="admin-item">
+        <h3>Booking #{{ booking[0] }}</h3>
+        <p><strong>Court:</strong> {{ booking[1] }}</p>
+        <p><strong>Date:</strong> {{ booking[2] }}</p>
+        <p><strong>Time:</strong> {{ booking[3] }}</p>
+        <p><strong>Customer:</strong> {{ booking[4] or "Unknown" }}</p>
+        <p><strong>Email:</strong> {{ booking[5] or "Unknown" }}</p>
+    </div>
+
+    <a href="/admin">← Back to Dashboard</a>
+</main>
+
+<footer>
+    <h3>🏆 CourtBook</h3>
+    <p>Find your game. Book your court.</p>
+</footer>
+
+</body>
+</html>

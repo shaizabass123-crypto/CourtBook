@@ -6,80 +6,144 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>CourtBook | Book Your Game</title>
 
-    <!-- Connect CSS -->
-    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+    <link rel="stylesheet"
+          href="{{ url_for('static', filename='style.css') }}">
 </head>
 <body>
 
     <header>
-        <h2>CourtBook</h2>
+        <h2>🏆 CourtBook</h2>
 
         <nav>
-            <a href="/">Home</a>
-            <a href="#sports">Sports</a>
-            <a href="#courts">Courts</a>
-            <a href="/bookings">My Bookings</a>
-        </nav>
+    <a href="/">Home</a>
+    <a href="#sports">Sports</a>
+    <a href="#courts">Courts</a>
+    <a href="/bookings">My Bookings</a>
+
+    {% if session.get('user_id') %}
+    {% if session.get('is_admin') == 1 %}
+    <a href="/admin">Admin Dashboard</a>
+{% endif %}
+        <span>Hi, {{ session.get('user_name') }}</span>
+        <a href="/logout">Logout</a>
+    {% else %}
+        <a href="/login">Login</a>
+        <a href="/register">Register</a>
+    {% endif %}
+</nav>
     </header>
 
     <main>
 
-        <!-- Hero Section -->
         <section class="hero">
-            <h1>Find Your Game. Book Your Court.</h1>
-            <p>Discover and book sports courts near you.</p>
-            <a href="#sports">Explore Sports</a>
+            <div class="hero-content">
+                <p class="hero-tag">YOUR GAME STARTS HERE</p>
+                <h1>Find Your Game.<br>Book Your Court.</h1>
+                <p>Discover sports facilities and reserve your
+                   perfect playing time in Berlin.</p>
+                <a href="#courts" class="hero-button">
+                    Explore Courts →
+                </a>
+            </div>
         </section>
 
-        <!-- Sports Section -->
         <section class="sports" id="sports">
             <h2>Choose Your Sport</h2>
+            <p class="section-description">
+                Find the perfect court for your favourite game.
+            </p>
 
             <div class="sports-container">
 
                 <div class="sport-card">
-                    <h3>🏸 Badminton</h3>
-                    <p>Find badminton courts and book your slot.</p>
+                    <span>🏸</span>
+                    <h3>Badminton</h3>
+                    <p>Fast rallies. Big energy.</p>
                 </div>
 
                 <div class="sport-card">
-                    <h3>🎾 Tennis</h3>
-                    <p>Book a tennis court and enjoy your game.</p>
+                    <span>🎾</span>
+                    <h3>Tennis</h3>
+                    <p>Serve, play and win.</p>
                 </div>
 
                 <div class="sport-card">
-                    <h3>🏀 Basketball</h3>
-                    <p>Find a basketball court near you.</p>
+                    <span>🏀</span>
+                    <h3>Basketball</h3>
+                    <p>Take your best shot.</p>
                 </div>
 
                 <div class="sport-card">
-                    <h3>⚽ Football</h3>
-                    <p>Book a football pitch with your friends.</p>
+                    <span>⚽</span>
+                    <h3>Football</h3>
+                    <p>Bring your team together.</p>
                 </div>
 
             </div>
         </section>
 
-
-
-           <!-- Available Courts Section -->
         <section class="courts" id="courts">
-            <h2>Available Courts</h2>
+            <h2>Explore Available Courts</h2>
+            <p class="section-description">
+                Choose your court and book your next game.
+            </p>
+
             <div class="courts-container">
+
                 {% for court in courts %}
                 <div class="court-card">
-                    <h3>{{ court.name }}</h3>
-                    <p>Sport: {{ court.sport }}</p>
-                    <p>Location: {{ court.location }}</p>
-                    <h4>€{{ court.price }} / hour</h4>
-                    <a href="/book/{{ court.name }}" class="book-button">Book Now</a>
+
+                    {% if court.sport == 'Badminton' %}
+                    <img class="court-image"
+                         src="https://images.unsplash.com/photo-1626224583764-f87db24ac4ea?w=900"
+                         alt="Badminton court">
+
+                    {% elif court.sport == 'Tennis' %}
+                    <img class="court-image"
+                         src="https://images.unsplash.com/photo-1595435934249-5df7ed86e1c0?w=900"
+                         alt="Tennis court">
+
+                    {% elif court.sport == 'Basketball' %}
+                    <img class="court-image"
+                         src="https://images.unsplash.com/photo-1546519638-68e109498ffc?w=900"
+                         alt="Basketball court">
+
+                    {% elif court.sport == 'Football' %}
+                    <img class="court-image"
+                         src="https://images.unsplash.com/photo-1579952363873-27f3bade9f55?w=900"
+                         alt="Football pitch">
+                    {% endif %}
+
+                    <div class="court-info">
+                        <p class="court-sport">{{ court.sport }}</p>
+
+                        <h3>{{ court.name }}</h3>
+
+                        <p>📍 {{ court.location }}</p>
+
+                        <div class="court-bottom">
+                            <h4>€{{ court.price }}
+                                <span>/ hour</span>
+                            </h4>
+
+                            <a href="/book/{{ court.name }}"
+                               class="book-button">
+                                Book Now →
+                            </a>
+                        </div>
+                    </div>
+
                 </div>
                 {% endfor %}
+
             </div>
-        </section> 
+        </section>
+
     </main>
 
     <footer>
+        <h3>🏆 CourtBook</h3>
+        <p>Find your game. Book your court.</p>
         <p>© 2026 CourtBook. All rights reserved.</p>
     </footer>
 

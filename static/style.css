@@ -1,76 +1,148 @@
 
+/* ==============================
+   COURTBOOK - MAIN DESIGN
+================================ */
+
 * {
     margin: 0;
     padding: 0;
     box-sizing: border-box;
 }
 
-body {
-    font-family: Arial, sans-serif;
-    background-color: #f5f7fa;
-    color: #1c2533;
+html {
+    scroll-behavior: smooth;
 }
 
+body {
+    font-family: Arial, Helvetica, sans-serif;
+    background: #f5f7f5;
+    color: #17251d;
+    line-height: 1.6;
+}
+
+/* ==============================
+   NAVIGATION
+================================ */
+
 header {
-    background-color: #142b24;
+    background: #103c2b;
     color: white;
-    padding: 22px 8%;
+    padding: 18px 7%;
     display: flex;
     justify-content: space-between;
     align-items: center;
+    flex-wrap: wrap;
+    gap: 15px;
 }
 
 header h2 {
-    font-size: 26px;
+    font-size: 27px;
+    font-weight: 800;
+    letter-spacing: 0.5px;
+}
+
+nav {
+    display: flex;
+    gap: 30px;
+    flex-wrap: wrap;
 }
 
 nav a {
     color: white;
     text-decoration: none;
-    margin-left: 25px;
     font-size: 15px;
+    font-weight: 600;
+    transition: 0.3s;
 }
 
 nav a:hover {
-    color: #a7e8c2;
+    color: #a7e8bd;
 }
 
+/* ==============================
+   HERO SECTION
+================================ */
+
 .hero {
-    background: linear-gradient(120deg, #142b24, #28634a);
+    min-height: 480px;
+    padding: 90px 8%;
+    display: flex;
+    align-items: center;
     color: white;
-    text-align: center;
-    padding: 100px 20px;
+    background:
+        linear-gradient(
+            90deg,
+            rgba(5, 35, 23, 0.95),
+            rgba(5, 35, 23, 0.55)
+        ),
+        url("https://images.unsplash.com/photo-1461896836934-ffe607ba8211?w=1600")
+        center/cover no-repeat;
+}
+
+.hero-content {
+    max-width: 650px;
+}
+
+.hero-tag {
+    color: #a7e8bd;
+    font-size: 13px;
+    font-weight: bold;
+    letter-spacing: 3px;
+    margin-bottom: 15px;
 }
 
 .hero h1 {
-    font-size: 46px;
-    margin-bottom: 18px;
+    font-size: clamp(36px, 5vw, 58px);
+    line-height: 1.15;
+    margin-bottom: 20px;
 }
 
-.hero p {
+.hero-content > p:not(.hero-tag) {
     font-size: 18px;
+    color: #e0ebe4;
     margin-bottom: 30px;
 }
 
-.hero a {
+.hero-button {
     display: inline-block;
-    background-color: #a7e8c2;
-    color: #142b24;
+    background: #a7e8bd;
+    color: #103c2b;
+    text-decoration: none;
     padding: 14px 28px;
     border-radius: 7px;
-    text-decoration: none;
     font-weight: bold;
+    transition: 0.3s;
 }
 
-.sports {
-    padding: 65px 8%;
-    text-align: center;
+.hero-button:hover {
+    background: white;
+    transform: translateY(-2px);
 }
 
-.sports h2 {
+/* ==============================
+   SECTION HEADINGS
+================================ */
+
+.sports,
+.courts {
+    padding: 75px 7%;
+}
+
+.sports h2,
+.courts h2 {
     font-size: 32px;
+    color: #103c2b;
+    margin-bottom: 8px;
+}
+
+.section-description {
+    color: #718078;
     margin-bottom: 35px;
 }
+
+/* ==============================
+   SPORTS CARDS
+================================ */
 
 .sports-container {
     display: grid;
@@ -80,164 +152,433 @@ nav a:hover {
 
 .sport-card {
     background: white;
-    padding: 35px 20px;
+    padding: 30px 20px;
     border-radius: 12px;
-    box-shadow: 0 4px 15px rgba(0, 0, 0, 0.06);
-    transition: transform 0.2s;
+    text-align: center;
+    border: 1px solid #e6ece7;
+    box-shadow: 0 5px 20px rgba(0, 0, 0, 0.04);
+    transition: 0.3s;
 }
 
 .sport-card:hover {
     transform: translateY(-6px);
+    box-shadow: 0 12px 25px rgba(0, 0, 0, 0.09);
+}
+
+.sport-card span {
+    font-size: 38px;
 }
 
 .sport-card h3 {
-    font-size: 21px;
-    margin-bottom: 12px;
+    color: #103c2b;
+    margin: 12px 0 5px;
 }
 
 .sport-card p {
-    color: #667085;
-    line-height: 1.5;
+    color: #718078;
+    font-size: 14px;
 }
 
-footer {
-    background-color: #142b24;
-    color: white;
-    text-align: center;
-    padding: 22px;
-}
+/* ==============================
+   COURT CARDS
+================================ */
 
-@media (max-width: 750px) {
-    header {
-        flex-direction: column;
-        gap: 18px;
-    }
-
-    nav a {
-        margin: 0 7px;
-    }
-
-    .hero h1 {
-        font-size: 32px;
-    }
-
-    .sports-container {
-        grid-template-columns: repeat(2, 1fr);
-    }
-}
-
-/* Available Courts Section */
 .courts {
-    padding: 65px 8%;
-    text-align: center;
-}
-
-.courts h2 {
-    font-size: 32px;
-    margin-bottom: 35px;
+    background: #edf2ee;
 }
 
 .courts-container {
     display: grid;
-    grid-template-columns: repeat(2, 1fr);
-    gap: 25px;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 28px;
 }
 
 .court-card {
     background: white;
-    padding: 30px;
-    border-radius: 12px;
-    text-align: left;
-    box-shadow: 0 4px 15px rgba(0, 0, 0, 0.06);
+    border-radius: 14px;
+    overflow: hidden;
+    box-shadow: 0 5px 22px rgba(0, 0, 0, 0.06);
+    transition: 0.3s;
 }
 
-.court-card h3 {
-    margin-bottom: 15px;
-    color: #142b24;
+.court-card:hover {
+    transform: translateY(-5px);
+    box-shadow: 0 12px 28px rgba(0, 0, 0, 0.12);
 }
 
-.court-card p {
-    margin-bottom: 10px;
-    color: #667085;
+.court-image {
+    width: 100%;
+    height: 245px;
+    object-fit: cover;
+    display: block;
 }
 
-.court-card h4 {
-    color: #28634a;
-    margin: 15px 0;
+.court-info {
+    padding: 24px;
 }
 
-.court-card button {
-    background: #28634a;
+.court-sport {
+    color: #278253;
+    text-transform: uppercase;
+    font-size: 12px;
+    font-weight: bold;
+    letter-spacing: 1.5px;
+    margin-bottom: 7px;
+}
+
+.court-info h3 {
+    color: #103c2b;
+    font-size: 22px;
+    margin-bottom: 8px;
+}
+
+.court-info > p:not(.court-sport) {
+    color: #718078;
+    font-size: 14px;
+}
+
+.court-bottom {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 15px;
+    margin-top: 22px;
+    flex-wrap: wrap;
+}
+
+.court-bottom h4 {
+    color: #103c2b;
+    font-size: 23px;
+}
+
+.court-bottom h4 span {
+    color: #718078;
+    font-size: 13px;
+    font-weight: normal;
+}
+
+.book-button {
+    background: #14633f;
     color: white;
-    border: none;
-    padding: 12px 22px;
+    text-decoration: none;
+    padding: 11px 20px;
+    border-radius: 7px;
+    font-size: 14px;
+    font-weight: bold;
+    transition: 0.3s;
+}
+
+.book-button:hover {
+    background: #0c422b;
+}
+
+/* ==============================
+   FORMS AND OTHER PAGES
+================================ */
+
+input,
+select,
+textarea {
+    max-width: 100%;
+    padding: 11px 13px;
+    border: 1px solid #ccd7cf;
     border-radius: 6px;
+    font: inherit;
+}
+
+button {
     cursor: pointer;
+    padding: 11px 20px;
+    border: none;
+    border-radius: 6px;
+    background: #14633f;
+    color: white;
+    font-weight: bold;
 }
 
-.court-card button:hover {
-    background: #142b24;
+button:hover {
+    background: #0c422b;
 }
 
-@media (max-width: 750px) {
+/* ==============================
+   FOOTER
+================================ */
+
+footer {
+    background: #103c2b;
+    color: white;
+    text-align: center;
+    padding: 35px 20px;
+}
+
+footer h3 {
+    font-size: 23px;
+    margin-bottom: 5px;
+}
+
+footer p {
+    color: #c6d9cd;
+    font-size: 14px;
+    margin-top: 5px;
+}
+
+/* ==============================
+   MOBILE RESPONSIVE DESIGN
+================================ */
+
+@media (max-width: 850px) {
+    .sports-container {
+        grid-template-columns: repeat(2, 1fr);
+    }
+
+    header {
+        justify-content: center;
+        text-align: center;
+    }
+
+    nav {
+        justify-content: center;
+    }
+}
+
+@media (max-width: 600px) {
+    header {
+        padding: 18px 5%;
+    }
+
+    nav {
+        gap: 15px;
+    }
+
+    nav a {
+        font-size: 13px;
+    }
+
+    .hero {
+        min-height: 400px;
+        padding: 65px 7%;
+    }
+
+    .hero h1 {
+        font-size: 37px;
+    }
+
+    .sports,
+    .courts {
+        padding: 50px 5%;
+    }
+
+    .sports-container,
     .courts-container {
         grid-template-columns: 1fr;
     }
+
+    .court-image {
+        height: 220px;
+    }
+
+    .court-info {
+        padding: 20px;
+    }
 }
-/* Booking Page Design */
+
+/* ==============================
+   BOOKING PAGE DESIGN
+================================ */
 
 .booking-section {
-    max-width: 550px;
-    margin: 60px auto;
+    max-width: 650px;
+    margin: 65px auto;
     padding: 40px;
     background: white;
-    border-radius: 15px;
-    box-shadow: 0 4px 20px rgba(0, 0, 0, 0.08);
+    border-radius: 16px;
+    box-shadow: 0 8px 30px rgba(0, 0, 0, 0.07);
 }
 
 .booking-section h1 {
-    color: #142b24;
-    margin-bottom: 15px;
-    font-size: 30px;
+    color: #103c2b;
+    font-size: 34px;
+    margin-bottom: 10px;
 }
 
 .booking-section h2 {
-    color: #28634a;
+    color: #278253;
+    font-size: 23px;
     margin-bottom: 12px;
 }
 
-.booking-section p {
-    color: #667085;
+.booking-section > p {
+    color: #718078;
     margin-bottom: 25px;
+}
+
+.booking-section form {
+    margin-top: 22px;
 }
 
 .booking-section label {
     display: block;
-    margin: 18px 0 8px;
     font-weight: bold;
+    color: #103c2b;
+    margin-bottom: 9px;
 }
 
-.booking-section input {
+.booking-section input,
+.booking-section select {
+    display: block;
     width: 100%;
-    padding: 12px;
-    border: 1px solid #d0d5dd;
-    border-radius: 7px;
+    padding: 14px;
+    background: #f8faf8;
+    border: 1px solid #d5dfd7;
+    border-radius: 8px;
+    margin-bottom: 20px;
     font-size: 15px;
 }
 
 .booking-section button {
     width: 100%;
-    margin-top: 25px;
-    padding: 14px;
-    background: #28634a;
-    color: white;
-    border: none;
-    border-radius: 7px;
+    padding: 15px;
+    margin-top: 12px;
     font-size: 16px;
-    font-weight: bold;
-    cursor: pointer;
 }
 
-.booking-section button:hover {
-    background: #142b24;
+.availability-message {
+    background: #eaf5ed;
+    color: #14633f !important;
+    padding: 12px;
+    border-radius: 7px;
+    font-size: 13px;
+}
+
+.back-link {
+    display: inline-block;
+    margin-top: 25px;
+    color: #14633f;
+    text-decoration: none;
+    font-weight: bold;
+}
+
+.back-link:hover {
+    text-decoration: underline;
+}
+
+@media (max-width: 600px) {
+    .booking-section {
+        margin: 30px 15px;
+        padding: 25px 20px;
+    }
+}
+/* ADMIN DASHBOARD */
+
+.admin-dashboard {
+    max-width: 1200px;
+    margin: 50px auto;
+    padding: 30px;
+}
+
+.admin-heading {
+    margin-bottom: 30px;
+}
+
+.admin-heading h1 {
+    font-size: 36px;
+    margin-bottom: 10px;
+}
+
+.admin-stats {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 20px;
+    margin: 30px 0 45px;
+}
+
+.admin-stat-card {
+    background: #17251e;
+    border: 1px solid #294536;
+    border-radius: 14px;
+    padding: 25px;
+}
+
+.admin-stat-card h2 {
+    color: #55d98b;
+    font-size: 36px;
+    margin: 0 0 8px;
+}
+
+.admin-stat-card p {
+    color: #c4d2c9;
+    margin: 0;
+}
+
+.admin-section {
+    margin-top: 40px;
+}
+
+.admin-section h2 {
+    margin-bottom: 20px;
+}
+
+.admin-item {
+    background: #17251e;
+    border: 1px solid #294536;
+    border-radius: 12px;
+    padding: 20px;
+    margin-bottom: 15px;
+}
+
+.admin-item h3 {
+    color: #55d98b;
+    margin-top: 0;
+}
+
+.admin-item p {
+    color: #d0ddd5;
+    margin: 8px 0;
+}
+
+.admin-item button {
+    margin-top: 12px;
+}
+
+@media (max-width: 600px) {
+    .admin-stats {
+        grid-template-columns: 1fr;
+    }
+
+    .admin-dashboard {
+        padding: 20px;
+    }
+}
+/* ADMIN SEARCH */
+
+.admin-search {
+    margin: 20px 0 30px;
+}
+
+.admin-search form {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 12px;
+    align-items: center;
+}
+
+.admin-search input {
+    flex: 1;
+    min-width: 180px;
+    padding: 13px;
+    border-radius: 8px;
+    border: 1px solid #294536;
+    background: #17251e;
+    color: white;
+}
+
+.admin-search button,
+.admin-search a {
+    padding: 13px 20px;
+    border-radius: 8px;
+    text-decoration: none;
+}
+
+.admin-search a {
+    color: #55d98b;
 }

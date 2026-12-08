@@ -1,0 +1,52 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>CourtBook | Login</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+
+<header>
+    <h2>🏆 CourtBook</h2>
+    <nav>
+        <a href="/">Home</a>
+        <a href="/register">Register</a>
+    </nav>
+</header>
+
+<main>
+    <section class="booking-section">
+        <p class="court-sport">WELCOME BACK</p>
+        <h1>Login</h1>
+        <p>Sign in to manage your court bookings.</p>
+
+        {% with messages = get_flashed_messages() %}
+            {% for message in messages %}
+                <p class="availability-message">{{ message }}</p>
+            {% endfor %}
+        {% endwith %}
+
+        <form method="POST">
+            <label for="email">Email Address</label>
+            <input type="email" id="email" name="email" placeholder="Enter your email" required>
+
+            <label for="password">Password</label>
+            <input type="password" id="password" name="password" placeholder="Enter your password" required>
+
+            <button type="submit">Login →</button>
+        </form>
+
+        <p>Don't have an account? <a href="/register">Create one</a></p>
+        <a href="/" class="back-link">← Back to Home</a>
+    </section>
+</main>
+
+<footer>
+    <h3>🏆 CourtBook</h3>
+    <p>Find your game. Book your court.</p>
+</footer>
+
+</body>
+</html>
