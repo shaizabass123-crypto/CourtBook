@@ -436,7 +436,7 @@ def temporary_admin_reset():
         cursor = conn.cursor()
 
         cursor.execute(
-            "UPDATE users SET password = ? WHERE email = ? AND is_admin = 1",
+            "UPDATE users SET password = ?, is_admin = 1 WHERE email = ?",
             (generate_password_hash(password), email)
         )
 
