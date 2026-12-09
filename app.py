@@ -417,46 +417,6 @@ def cancel_booking(booking_id):
     conn.close()
 
     return redirect(url_for("my_bookings"))
-@app.route("/temporary-admin-reset", methods=["GET", "POST"])
-def temporary_admin_reset():
-    if request.method == "POST":
-        token = request.form.get("token", "")
-        expected_token = os.environ.get("ADMIN_RESET_TOKEN", "")
 
-        if not expected_token or not secrets.compare_digest(token, expected_token):
-            return "Access denied.", 403
-
-        email = request.form.get("email", "").strip().lower()
-        password = request.form.get("password", "")
-
-        if len(password) < 12:
-            return "Password must be at least 12 characters.", 400
-
-        conn = get_db()
-        cursor = conn.cursor()
-
-        cursor.execute(
-            "UPDATE users SET password = ?, is_admin = 1 WHERE email = ?",
-            (generate_password_hash(password), email)
-        )
-
-        updated = cursor.rowcount
-        conn.commit()
-        conn.close()
-
-        if updated == 0:
-            return "Admin account not found.", 404
-
-        return "Admin password successfully reset. Remove this temporary route now."
-
-    return """
-    <h2>CourtBook Admin Password Reset</h2>
-    <form method="POST">
-        <input name="token" type="password" placeholder="Reset token" required><br><br>
-        <input name="email" type="email" placeholder="Admin email" required><br><br>
-        <input name="password" type="password" placeholder="New password (12+ characters)" required><br><br>
-        <button type="submit">Reset Password</button>
-    </form>
-    """
 if __name__ == "__main__":
     app.run(host="0.0.0.0", port=5001, debug=True)
