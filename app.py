@@ -1,14 +1,15 @@
 
 from flask import Flask, render_template, request, redirect, url_for, session, flash
 from werkzeug.security import generate_password_hash, check_password_hash
-import sqlite3
+
+import psycopg2
 from datetime import date
 import os
-import secrets
 
 app = Flask(__name__)
 app.secret_key = os.environ.get("FLASK_SECRET_KEY", "local-dev-only")
-DATABASE = "courtbook.db"
+
+DATABASE_URL = os.environ.get("DATABASE_URL")
 
 TIME_SLOTS = [
     f"{hour:02d}:00"
@@ -17,7 +18,9 @@ TIME_SLOTS = [
 
 
 def get_db():
-    return sqlite3.connect(DATABASE, timeout=10)
+    if not DATABASE_URL:
+        raise RuntimeError("DATABASE_URL is not configured.")
+    return psycopg2.connect(DATABASE_URL)
 
 
 def create_table():
@@ -25,38 +28,32 @@ def create_table():
     cursor = conn.cursor()
 
     cursor.execute("""
-        CREATE TABLE IF NOT EXISTS bookings (
-            id INTEGER PRIMARY KEY AUTOINCREMENT,
-            court_name TEXT NOT NULL,
-            booking_date TEXT NOT NULL,
-            booking_time TEXT NOT NULL
+        CREATE TABLE IF NOT EXISTS users (
+            id BIGSERIAL PRIMARY KEY,
+            name TEXT NOT NULL,
+            email TEXT UNIQUE NOT NULL,
+            password TEXT NOT NULL,
+            is_admin BOOLEAN DEFAULT FALSE
         )
     """)
 
     cursor.execute("""
-        CREATE TABLE IF NOT EXISTS users (
-            id INTEGER PRIMARY KEY AUTOINCREMENT,
-            name TEXT NOT NULL,
-            email TEXT UNIQUE NOT NULL,
-            password TEXT NOT NULL
+        CREATE TABLE IF NOT EXISTS bookings (
+            id BIGSERIAL PRIMARY KEY,
+            court_name TEXT NOT NULL,
+            booking_date TEXT NOT NULL,
+            booking_time TEXT NOT NULL,
+            user_id BIGINT REFERENCES users(id)
         )
     """)
 
-    cursor.execute("PRAGMA table_info(users)")
-    user_columns = [column[1] for column in cursor.fetchall()]
-
-    if "is_admin" not in user_columns:
-        cursor.execute(
-            "ALTER TABLE users ADD COLUMN is_admin INTEGER DEFAULT 0"
-        )
-
-    cursor.execute("PRAGMA table_info(bookings)")
-    columns = [column[1] for column in cursor.fetchall()]
-
-    if "user_id" not in columns:
-        cursor.execute("ALTER TABLE bookings ADD COLUMN user_id INTEGER")
+    cursor.execute("""
+        CREATE UNIQUE INDEX IF NOT EXISTS unique_court_slot
+        ON bookings (court_name, booking_date, booking_time)
+    """)
 
     conn.commit()
+    cursor.close()
     conn.close()
 
 
@@ -97,7 +94,7 @@ def get_booked_times(court_name, booking_date):
     cursor.execute("""
         SELECT booking_time
         FROM bookings
-        WHERE court_name = ? AND booking_date = ?
+        WHERE court_name = %s AND booking_date = %s
     """, (court_name, booking_date))
 
     booked = [row[0] for row in cursor.fetchall()]
@@ -125,11 +122,11 @@ def register():
 
         try:
             cursor.execute(
-                "INSERT INTO users (name, email, password) VALUES (?, ?, ?)",
+                "INSERT INTO users (name, email, password) VALUES (%s, %s, %s)",
                 (name, email, generate_password_hash(password))
             )
             conn.commit()
-        except sqlite3.IntegrityError:
+        except psycopg2.IntegrityError:
             flash("This email is already registered.")
             return redirect(url_for("register"))
         finally:
@@ -149,7 +146,7 @@ def login():
 
         conn = get_db()
         cursor = conn.cursor()
-        cursor.execute("SELECT * FROM users WHERE email = ?", (email,))
+        cursor.execute("SELECT * FROM users WHERE email = %s", (email,))
         user = cursor.fetchone()
         conn.close()
 
@@ -172,7 +169,7 @@ def logout():
     return redirect(url_for("home"))
 @app.route("/admin/booking/<int:booking_id>")
 def admin_booking_details(booking_id):
-    if "user_id" not in session or session.get("is_admin") != 1:
+    if "user_id" not in session or not session.get("is_admin"):
         return "Access denied. Admins only.", 403
 
     conn = get_db()
@@ -184,7 +181,7 @@ def admin_booking_details(booking_id):
                users.name, users.email
         FROM bookings
         LEFT JOIN users ON bookings.user_id = users.id
-        WHERE bookings.id = ?
+        WHERE bookings.id = %s
     """, (booking_id,))
 
     booking = cursor.fetchone()
@@ -196,7 +193,7 @@ def admin_booking_details(booking_id):
     return render_template("admin_booking_details.html", booking=booking)
 @app.route("/admin/customers")
 def admin_customers():
-    if "user_id" not in session or session.get("is_admin") != 1:
+    if "user_id" not in session or not session.get("is_admin"):
         return "Access denied. Admins only.", 403
 
     conn = get_db()
@@ -220,7 +217,7 @@ def admin_customers():
     )    
 @app.route("/admin")
 def admin_dashboard():
-    if "user_id" not in session or session.get("is_admin") != 1:
+    if "user_id" not in session or not session.get("is_admin"):
         return "Access denied. Admins only.", 403
 
     search = request.args.get("search", "").strip()
@@ -236,8 +233,8 @@ def admin_dashboard():
         FROM bookings
         LEFT JOIN users ON bookings.user_id = users.id
         WHERE
-            (users.name LIKE ? OR users.email LIKE ? OR ? = '')
-            AND (bookings.booking_date = ? OR ? = '')
+            (users.name LIKE %s OR users.email LIKE %s OR %s = '')
+            AND (bookings.booking_date = %s OR %s = '')
         ORDER BY bookings.id DESC
     """, (
         f"%{search}%",
@@ -326,34 +323,27 @@ def confirm_booking():
     cursor = conn.cursor()
 
     try:
-        cursor.execute("BEGIN IMMEDIATE")
-
-        cursor.execute("""
-            SELECT id FROM bookings
-            WHERE court_name = ?
-            AND booking_date = ?
-            AND booking_time = ?
-        """, (court_name, booking_date, booking_time))
-
-        if cursor.fetchone():
-            conn.rollback()
-            return "Sorry! This time slot has already been booked."
-
         cursor.execute("""
             INSERT INTO bookings
             (court_name, booking_date, booking_time, user_id)
-            VALUES (?, ?, ?, ?)
+            VALUES (%s, %s, %s, %s)
+            ON CONFLICT (court_name, booking_date, booking_time)
+            DO NOTHING
+            RETURNING id
         """, (court_name, booking_date, booking_time, user_id))
+
+        if cursor.fetchone() is None:
+            conn.rollback()
+            return "Sorry! This time slot has already been booked."
 
         conn.commit()
 
-    except sqlite3.Error:
+    except psycopg2.Error:
         conn.rollback()
         return "Booking could not be completed. Please try again.", 500
 
     finally:
         conn.close()
-
     return """
         <h1>Booking Confirmed!</h1>
         <p>Your court has been successfully booked.</p>
@@ -372,7 +362,7 @@ def my_bookings():
 
     cursor.execute("""
         SELECT * FROM bookings
-        WHERE user_id = ?
+        WHERE user_id = %s
         ORDER BY id DESC
     """, (session["user_id"],))
 
@@ -382,7 +372,7 @@ def my_bookings():
     return render_template("bookings.html", bookings=bookings)
 @app.route("/admin/cancel_booking/<int:booking_id>", methods=["POST"])
 def admin_cancel_booking(booking_id):
-    if "user_id" not in session or session.get("is_admin") != 1:
+    if "user_id" not in session or not session.get("is_admin"):
         return "Access denied. Admins only.", 403
     search = request.args.get("search", "").strip()
     booking_date = request.args.get("booking_date", "").strip()
@@ -390,7 +380,7 @@ def admin_cancel_booking(booking_id):
     cursor = conn.cursor()
 
     cursor.execute(
-        "DELETE FROM bookings WHERE id = ?",
+        "DELETE FROM bookings WHERE id = %s",
         (booking_id,)
     )
 
@@ -410,7 +400,7 @@ def cancel_booking(booking_id):
 
     cursor.execute("""
         DELETE FROM bookings
-        WHERE id = ? AND user_id = ?
+        WHERE id = %s AND user_id = %s
     """, (booking_id, session["user_id"]))
 
     conn.commit()
