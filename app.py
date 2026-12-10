@@ -154,7 +154,7 @@ def login():
             session.clear()
             session["user_id"] = user[0]
             session["user_name"] = user[1]
-            session["is_admin"] = user[4]
+             session["is_admin"] = user[4]
 
             return redirect(url_for("admin_dashboard") if user[4] == 1 else url_for("home"))
 
